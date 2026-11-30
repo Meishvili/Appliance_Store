@@ -4,7 +4,7 @@ Appliance store არის საყოფაცხოვრებო ტე�
 
 ## Backlog
 
-GitHub Projects დაფა: [Appliance Store Board] (https://github.com/Meishvili/Appliance_Store)
+GitHub Projects დაფა: [Appliance Store Board] ([https://github.com/Meishvili/Appliance_Store](https://github.com/users/Meishvili/projects/3/views/8))
 
 ## StakeHolder
 
