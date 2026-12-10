@@ -1,0 +1,5 @@
+package ge.appliancestore.appliance_store.orders;
+
+public class EmptyCartException extends RuntimeException {
+  public EmptyCartException() { super("The cart is empty"); }
+}
