@@ -4,6 +4,6 @@ public enum OrderStatus {
         RECEIVED, SHIPPED, DELIVERED;
 
         public boolean canTransitionTo(OrderStatus next) {
-            return next == SHIPPED;
+            return next == SHIPPED || next == DELIVERED;
         }
 }
