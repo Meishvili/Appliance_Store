@@ -8,7 +8,7 @@ import ge.appliancestore.appliance_store.orders.Order;
 import ge.appliancestore.appliance_store.orders.OrderRepository;
 import ge.appliancestore.appliance_store.orders.OrderRequest;
 
-import javax.swing.border.Border;
+
 import java.math.BigDecimal;
 
 public class OrderService {
@@ -32,15 +32,17 @@ public class OrderService {
       if(cart.getItems().isEmpty()){
         throw new EmptyCartException();
       }
-
+      BigDecimal total = BigDecimal.ZERO;
       for(CartItem item : cart.getItems()) {
         int updated = productRepository.decreaseStock(item.getProductId(), item.getQuantity());
         if(updated == 0){
           throw new InsufficientStockException(item.getProductId());
         }
+        total = total.add(item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+
       }
 
-      Order order = new Order(userId,request.address(),OrderStatus.RECEIVED, BigDecimal.ZERO);
+      Order order = new Order(userId,request.address(),OrderStatus.RECEIVED, total);
       return orderRepository.save(order);
   }
 }
