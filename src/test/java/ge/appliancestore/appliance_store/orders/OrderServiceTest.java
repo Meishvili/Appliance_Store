@@ -54,4 +54,26 @@ public class OrderServiceTest {
        verify(orderRepository, never()).save(any());
 
        }
+       @Test void createOrder_StockIsNot_Available() {
+         CartItem item = new CartItem(1L, 4, new BigDecimal("500"));
+         //Arrange
+         when(cartService.getCart(10L)).thenReturn(new Cart(List.of(item)));
+         when(productRepository.decreaseStock(1L,4)).thenReturn(0);
+
+         // Act + Assert
+         assertThrows(InsufficientStockException.class, ()-> {orderService.createOrder(10L, new OrderRequest("Tbilisi", PaymentMethod.CASH));});
+          verify(orderRepository, never()).save(any());
+       }
+
+       @Test void createOrder_productInStock_isEqual() {
+         CartItem item = new CartItem(1L, 4, new BigDecimal("500"));
+         when(cartService.getCart(10L)).thenReturn(new Cart(List.of(item)));
+         when(productRepository.decreaseStock(1L,4)).thenReturn(1);
+         when(orderRepository.save(any())).thenAnswer(i->i.getArgument(0));
+         Order order = orderService.createOrder(10L, new OrderRequest("Tbilisi", PaymentMethod.CARD));
+
+         assertEquals(OrderStatus.RECEIVED,order.getStatus());
+         verify(productRepository).decreaseStock(1L,4);
+       }
+
 }
