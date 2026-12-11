@@ -22,11 +22,22 @@ public class OrderService {
     this.productRepository = productRepository;
     this.orderRepository = orderRepository;
   }
+
+
+
   public Order createOrder(Long userId, OrderRequest request) {
+
       Cart cart = cartService.getCart(userId);
 
+      if(cart.getItems().isEmpty()){
+        throw new EmptyCartException();
+      }
+
       for(CartItem item : cart.getItems()) {
-        productRepository.decreaseStock(item.getProductId(), item.getQuantity());
+        int updated = productRepository.decreaseStock(item.getProductId(), item.getQuantity());
+        if(updated == 0){
+          throw new InsufficientStockException(item.getProductId());
+        }
       }
 
       Order order = new Order(userId,request.address(),OrderStatus.RECEIVED, BigDecimal.ZERO);
