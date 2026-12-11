@@ -1,10 +1,15 @@
-package ge.appliancestore.orders;
+package ge.appliancestore.appliance_store.orders;
 
+import ge.appliancestore.appliance_store.cart.Cart;
+import ge.appliancestore.appliance_store.cart.CartItem;
 import ge.appliancestore.appliance_store.cart.CartService;
 import ge.appliancestore.appliance_store.catalog.ProductRepository;
 import ge.appliancestore.appliance_store.orders.Order;
 import ge.appliancestore.appliance_store.orders.OrderRepository;
 import ge.appliancestore.appliance_store.orders.OrderRequest;
+
+import javax.swing.border.Border;
+import java.math.BigDecimal;
 
 public class OrderService {
 
@@ -17,7 +22,14 @@ public class OrderService {
     this.productRepository = productRepository;
     this.orderRepository = orderRepository;
   }
-  public Order createOrder(Long userId, OrderRequest orderRequest) {
-      throw new UnsupportedOperationException("Not supported yet.");
+  public Order createOrder(Long userId, OrderRequest request) {
+      Cart cart = cartService.getCart(userId);
+
+      for(CartItem item : cart.getItems()) {
+        productRepository.decreaseStock(item.getProductId(), item.getQuantity());
+      }
+
+      Order order = new Order(userId,request.address(),OrderStatus.RECEIVED, BigDecimal.ZERO);
+      return orderRepository.save(order);
   }
 }

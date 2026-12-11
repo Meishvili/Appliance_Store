@@ -1,5 +1,5 @@
 package ge.appliancestore.appliance_store.catalog;
 
-public interface ProductService {
+public interface ProductRepository {
   int decreaseStock(Long productId, int quantity);
 }
