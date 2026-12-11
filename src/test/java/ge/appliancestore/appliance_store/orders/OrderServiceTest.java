@@ -17,6 +17,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -74,6 +76,17 @@ public class OrderServiceTest {
 
          assertEquals(OrderStatus.RECEIVED,order.getStatus());
          verify(productRepository).decreaseStock(1L,4);
+       }
+
+       @Test void createOrder_checkTotalPrice() {
+         CartItem item = new CartItem(1L, 4, new BigDecimal("500"));
+         CartItem item2 = new CartItem(1L, 4, new BigDecimal("200"));
+         when(cartService.getCart(10L)).thenReturn(new Cart(List.of(item,item2)));
+         when(productRepository.decreaseStock(anyLong(),anyInt())).thenReturn(1);
+         when(orderRepository.save(any())).thenAnswer(i->i.getArgument(0));
+
+         Order order = orderService.createOrder(10L,new OrderRequest("Tbilis",PaymentMethod.CASH));
+         assertEquals(0,new BigDecimal("2800").compareTo(order.getTotal()));
        }
 
 }
