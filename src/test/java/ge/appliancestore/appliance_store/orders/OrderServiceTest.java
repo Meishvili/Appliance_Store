@@ -15,7 +15,10 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -38,6 +41,17 @@ public class OrderServiceTest {
 
          //Assert
          assertEquals(OrderStatus.RECEIVED,order.getStatus());
+
+       }
+
+       @Test void createOrder_emptyCart_throwsAndSavingNothing() {
+       //Arrange
+         when(cartService.getCart(10L)).thenReturn(new Cart(List.of()));
+
+       //Act+Assert
+       assertThrows(EmptyCartException.class, ()-> {orderService.createOrder(10L, new OrderRequest("Tbilisi",
+           PaymentMethod.CASH));});
+       verify(orderRepository, never()).save(any());
 
        }
 }
