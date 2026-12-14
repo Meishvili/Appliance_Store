@@ -244,3 +244,28 @@ erDiagram
 | 1 | მარაგის გადაყიდვა პიკზე: ორმა მყიდველმა ერთდროულად იყიდა ბოლო ცალი | შეკვეთა პროდუქტზე, რომელიც აღარ არის | `@Transactional` + ატომური განახლება `UPDATE products SET stock = stock - :qty WHERE id = :id AND stock >= :qty` (`@Modifying @Query`); ალტერნატივა: `@Version` (optimistic locking) |
 | 2 | ბაზა ხდება შეფერხების წერტილი 10-ჯერ მეტ დატვირთვაზე (NFR-1, NFR-2 ირღვევა) | გვერდი 2 წამზე ნელა იტვირთება | Redis cache (`@Cacheable` კატალოგზე), ინდექსები, HikariCP pool-ის გამართვა, დატვირთვის ტესტი (k6 ან JMeter) |
 | 3 | გადახდის პროვაიდერის გაუმართაობა | ბარათით გადახდა ვერ სრულდება, შესაძლებელია ორმაგი ჩამოწერა | Resilience4j (`@Retry`, `@CircuitBreaker`), timeout, idempotency key; შეცდომისას შეკვეთა რჩება "გადასახდელი" და მყიდველს ნაღდი ანგარიშსწორება ეძლევა (Story 7) |
+
+
+## Coverage
+
+ანგარიში აგებულია JaCoCo-თი (./mvnw clean test). ანგარიშის ფაილი: target/site/jacoco/index.html.
+
+| პაკეტი | Instruction coverage | Branch coverage |
+| orders | 96% | 100% |
+| catalog | 77% | n/a |
+| cart | 100% | n/a |
+| payment | 100% | n/a |
+| appliance_store (main კლასი) | 37% | n/a |
+| *სულ* | *93%* | *100%* |
+
+### დაუფარავი ადგილი
+
+**Order.getUserId() და Order.getAddress()** (orders პაკეტი).
+
+*რატომ არ არის დაფარული:* ეს უბრალო getter-ებია. createOrder`-ის ტესტები შედეგიდან ამოწმებს მხოლოდ სტატუსს (getStatus()`) და ჯამს (getTotal()), მომხმარებლის id და მისამართი ტესტში არსად მოწმდება.
+
+*რისკი:* თუ createOrder მისამართს ან მომხმარებლის id-ს არასწორად ჩაწერდა `Order`-ში, ახლანდელი ტესტები ამას ვერ დაიჭერდა.
+
+*რა ტესტი დაფარავს:* ტესტი, რომელიც createOrder`-ის დაბრუნებულ შეკვეთაზე ამოწმებს getUserId() == 10L` და getAddress().equals("Tbilisi").
+
+*შეგნებულად გამოტოვებული:* პაკეტი appliance_store (37%) შეიცავს მხოლოდ Spring Boot-ის გამშვებ main კლასს, რომელსაც unit/integration ტესტი არ ეშვება.
